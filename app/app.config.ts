@@ -49,13 +49,16 @@ const config: ExpoConfig = {
     [
       'expo-share-intent',
       {
+        disableIOS: true,
         androidIntentFilters: ['text/*', 'text/csv', 'application/pdf'],
       },
     ],
   ],
   extra: {
     apiBaseUrl,
-    eas: {},
+    eas: {
+      projectId: '64ff263f-d0cd-4145-9e18-64dd6f497d74',
+    },
   },
 };
 
