@@ -1,7 +1,19 @@
 # Private test data and the mock-up (contain real spending). Never commit.
 fixtures/private/
 docs/mockup/
+
 node_modules/
 .env
+.env.*
+!.env.example
 .vercel/
+dist/
+coverage/
+*.log
+.expo/
+*.apk
+*.aab
+*.jks
+.idea/
 __pycache__/
+*.pyc

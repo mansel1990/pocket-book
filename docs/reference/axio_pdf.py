@@ -2,7 +2,8 @@
 
 Checked against the CSV export: same 1,349 rows and the same expense total.
 Table pages use pdfplumber extract_tables(); page 1 has a different layout and
-is read from text as 3-line blocks. Port or reuse in api/import.py.
+is read from text as 3-line blocks. Port this behaviour into api/import.py.
+Do not paste this file in as production code. The DATE pattern below is unused.
 Usage: python axio_pdf.py export.pdf
 """
 import pdfplumber,re,sys

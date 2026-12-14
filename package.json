@@ -1,0 +1,26 @@
+{
+  "name": "pocket-book",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "migrate": "node --env-file=.env --experimental-strip-types db/migrate.ts",
+    "migrate:ci": "node --experimental-strip-types db/migrate.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.1.0",
+    "jose": "^6.2.12",
+    "ws": "^8.21.3",
+    "zod": "^3.25.76"
+  }
+}

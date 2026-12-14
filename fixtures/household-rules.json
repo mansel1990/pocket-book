@@ -1,0 +1,40 @@
+[
+  {
+    "payee_pattern": "LANDLORD ONE",
+    "category": "Rent",
+    "is_expense": true,
+    "amount_min": 11100,
+    "amount_max": 12200,
+    "day_min": 1,
+    "day_max": 3
+  },
+  {
+    "payee_pattern": "RENT EXAMPLE",
+    "category": "Rent",
+    "is_expense": true
+  },
+  {
+    "payee_pattern": "AUNT EXAMPLE",
+    "category": "Family help",
+    "is_expense": true
+  },
+  {
+    "payee_pattern": "AUNTEXAMPLE",
+    "category": "Family help",
+    "is_expense": true
+  },
+  {
+    "payee_pattern": "SAMPLE TRANSFER",
+    "category": "Uncategorised",
+    "is_expense": false,
+    "amount_min": 44000,
+    "amount_max": 44000
+  },
+  {
+    "payee_pattern": "EXAMPLE BANK",
+    "category": "Uncategorised",
+    "is_expense": false,
+    "amount_min": 55000,
+    "amount_max": 56000
+  }
+]

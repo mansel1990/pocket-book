@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm run migrate:ci",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "{shared/**,db/**,api/_lib/**}"
+    },
+    "api/import.py": {
+      "maxDuration": 60
+    }
+  }
+}
