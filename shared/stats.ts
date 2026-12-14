@@ -1,5 +1,5 @@
-import { CATEGORIES, GROUPS, WEEKEND_CATEGORIES, deliveryApp, isBigOneOff } from './categories';
-import { formatInr, monthName, rangeLabel, shortDate, shortMonth, spanLabel } from './money';
+import { CATEGORIES, GROUPS, WEEKEND_CATEGORIES, deliveryApp, isBigOneOff } from './categories.js';
+import { formatInr, monthName, rangeLabel, shortDate, shortMonth, spanLabel } from './money.js';
 
 export type Person = {
   id: string;

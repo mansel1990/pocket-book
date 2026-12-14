@@ -1,4 +1,4 @@
-import { payeeNorm } from './money';
+import { payeeNorm } from './money.js';
 
 /** Payees that mean a channel, not one shop. A category change stays on that row. */
 const GENERIC_PAYEES = ['UPI FUNDS TRANSFER', 'NET BANKING', 'ATM', 'CREDIT'];

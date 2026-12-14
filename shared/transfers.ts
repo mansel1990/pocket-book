@@ -1,4 +1,4 @@
-import { payeeNorm } from './money';
+import { payeeNorm } from './money.js';
 
 /** UPI bank suffixes that may trail a one-word name. Not part of the person's name. */
 export const UPI_SUFFIXES = new Set([
