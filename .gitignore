@@ -1,0 +1,7 @@
+# Private test data and the mock-up (contain real spending). Never commit.
+fixtures/private/
+docs/mockup/
+node_modules/
+.env
+.vercel/
+__pycache__/
