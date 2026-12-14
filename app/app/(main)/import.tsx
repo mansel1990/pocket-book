@@ -5,7 +5,7 @@ import { useShareIntent } from 'expo-share-intent';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { extractAxioLink } from '../../../shared/axioLink';
-import { answerReview, getReview, importFile, importUrl, recomputeRegulars, type ImportResult, type ReviewItem } from '../../src/api';
+import { answerReview, getReview, importFile, importUrl, type ImportResult, type ReviewItem } from '../../src/api';
 import { useSession } from '../../src/session';
 import { fonts, usePalette } from '../../src/theme';
 import { Card, formatInr, MainButton, Muted, Screen } from '../../src/ui';
@@ -53,11 +53,6 @@ export default function ImportScreen() {
     try {
       const body = await work();
       setResult(body);
-      try {
-        await recomputeRegulars(jwt);
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'Imported, but regulars were not refreshed.');
-      }
       const open = await getReview(jwt);
       setItems(open.items);
     } catch (caught) {

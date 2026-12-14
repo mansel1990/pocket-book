@@ -72,10 +72,6 @@ export function patchMe(jwt: string, body: { bank_names: string[]; upi_handles: 
   return request('/api/me', jwt, { method: 'PATCH', body: JSON.stringify(body) }) as Promise<Me>;
 }
 
-export function recomputeRegulars(jwt: string): Promise<{ regulars: number }> {
-  return request('/api/regulars/recompute', jwt, { method: 'POST' }) as Promise<{ regulars: number }>;
-}
-
 export function getSummary(jwt: string, view: string, month?: string): Promise<Summary> {
   const query = new URLSearchParams({ view });
   if (month) query.set('month', month);
@@ -183,6 +179,7 @@ export type ImportResult = {
   range_from: string | null;
   range_to: string | null;
   review: ReviewItem[];
+  regulars_refreshed?: boolean;
 };
 
 export type CategorySheet = {

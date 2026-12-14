@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import traceback
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -168,6 +169,40 @@ def _rows_from_bytes(name: str, data: bytes) -> tuple[str, list[dict]]:
         os.unlink(handle.name)
 
 
+def _deployment_origin(handler: BaseHTTPRequestHandler) -> str | None:
+    """Prefer https://$VERCEL_URL; fall back to the request Host."""
+    vercel = (os.environ.get('VERCEL_URL') or '').strip()
+    if vercel:
+        if vercel.startswith('http://') or vercel.startswith('https://'):
+            return vercel.rstrip('/')
+        return f'https://{vercel}'.rstrip('/')
+    host = (handler.headers.get('Host') or '').strip()
+    if host:
+        return f'https://{host}'.rstrip('/')
+    return None
+
+
+def _refresh_regulars(token: str, origin: str | None) -> bool:
+    """POST /api/regulars/recompute on this deployment. Failures are soft."""
+    if not origin:
+        return False
+    req = urllib.request.Request(
+        f'{origin}/api/regulars/recompute',
+        data=b'',
+        method='POST',
+        headers={
+            'Authorization': f'Bearer {token}',
+            'Content-Type': 'application/json',
+            'Content-Length': '0',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= getattr(resp, 'status', 200) < 300
+    except Exception:
+        return False
+
+
 def handle_post(handler: BaseHTTPRequestHandler) -> dict:
     from import_run import run_import
 
@@ -184,6 +219,7 @@ def handle_post(handler: BaseHTTPRequestHandler) -> dict:
         source = import_source(origin, parsed)
         result = run_import(conn, user_id=user_id, family_id=family_id, rows=rows, source=source, file_name=name)
         conn.commit()
+        result['regulars_refreshed'] = _refresh_regulars(token, _deployment_origin(handler))
         return result
     except Exception:
         conn.rollback()
@@ -503,11 +539,66 @@ def _jwt_checks() -> None:
     raise AssertionError('a bad token should be 401 before the body is read')
 
 
+def _regulars_refresh_checks() -> None:
+    class FakeHandler:
+        def __init__(self, host: str = '') -> None:
+            self.headers = {'Host': host} if host else {}
+
+    previous = os.environ.get('VERCEL_URL')
+    try:
+        os.environ['VERCEL_URL'] = 'pocket-book.vercel.app'
+        assert _deployment_origin(FakeHandler('ignored.example')) == 'https://pocket-book.vercel.app'
+        os.environ['VERCEL_URL'] = 'https://already.example'
+        assert _deployment_origin(FakeHandler('ignored.example')) == 'https://already.example'
+        os.environ.pop('VERCEL_URL', None)
+        assert _deployment_origin(FakeHandler('app.example:443')) == 'https://app.example:443'
+        assert _deployment_origin(FakeHandler()) is None
+    finally:
+        if previous is None:
+            os.environ.pop('VERCEL_URL', None)
+        else:
+            os.environ['VERCEL_URL'] = previous
+
+    calls: list[tuple[str, str | None, float | None]] = []
+
+    class OkResp:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    def fake_ok(req, timeout=None):  # noqa: ANN001
+        calls.append((req.full_url, req.get_header('Authorization'), timeout))
+        return OkResp()
+
+    real = urllib.request.urlopen
+    urllib.request.urlopen = fake_ok  # type: ignore[assignment]
+    try:
+        assert _refresh_regulars('tok', 'https://pocket-book.vercel.app') is True
+        assert calls == [('https://pocket-book.vercel.app/api/regulars/recompute', 'Bearer tok', 10)]
+        assert _refresh_regulars('tok', None) is False
+    finally:
+        urllib.request.urlopen = real  # type: ignore[assignment]
+
+    def boom(*_args, **_kwargs):
+        raise urllib.error.URLError('down')
+
+    urllib.request.urlopen = boom  # type: ignore[assignment]
+    try:
+        assert _refresh_regulars('tok', 'https://pocket-book.vercel.app') is False
+    finally:
+        urllib.request.urlopen = real  # type: ignore[assignment]
+
+
 def _checks() -> None:
     assert import_source('url', 'csv') == 'url'
     assert import_source('file', 'pdf') == 'pdf'
     _rule_checks()
     _jwt_checks()
+    _regulars_refresh_checks()
 
 
 if __name__ == '__main__':
