@@ -3,17 +3,39 @@ import * as Haptics from 'expo-haptics';
 import { type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { formatInr } from '../../shared/money';
 import { fonts, usePalette } from './theme';
 
 export function Logo({ size = 64 }: { size?: number }) {
+  // Same drawing as assets/logo-mark.svg: a stitched pocket with one coin per person.
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64">
-      <Rect width="64" height="64" rx="18" fill="#1E8F74" />
-      <Rect x="17" y="14" width="30" height="38" rx="5" fill="#0F2326" />
-      <Path d="M17 34h30v13a5 5 0 01-5 5H22a5 5 0 01-5-5z" fill="#FFFFFF" />
-      <Path d="M24 34c0 6 16 6 16 0" fill="none" stroke="#0F2326" strokeWidth="3" />
+    <Svg width={size} height={size} viewBox="0 0 1024 1024">
+      <Defs>
+        <LinearGradient id="logoBg" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#2FBA96" />
+          <Stop offset="1" stopColor="#17795F" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="1024" height="1024" rx="230" fill="url(#logoBg)" />
+      <G transform="translate(512 520) scale(1.12) translate(-512 -520)">
+        <Path d="M312 372 H712 V612 Q712 656 670 676 L548 732 Q512 748 476 732 L354 676 Q312 656 312 612 Z" fill="#0E5E4B" opacity={0.35} transform="translate(0 22)" />
+        <G transform="rotate(-12 588 318)">
+          <Circle cx="588" cy="318" r="70" fill="#7F98F5" stroke="#5B75E0" strokeWidth="12" />
+          <Path d="M548 292 A48 48 0 0 1 610 270" fill="none" stroke="#FFFFFF" strokeOpacity={0.7} strokeWidth="12" strokeLinecap="round" />
+        </G>
+        <G transform="rotate(10 448 350)">
+          <Circle cx="448" cy="350" r="80" fill="#F5B07E" stroke="#E08A4E" strokeWidth="12" />
+          <Path d="M404 322 A54 54 0 0 1 474 298" fill="none" stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth="12" strokeLinecap="round" />
+        </G>
+        <Path d="M312 372 H712 V612 Q712 656 670 676 L548 732 Q512 748 476 732 L354 676 Q312 656 312 612 Z" fill="#FFFFFF" />
+        <Path d="M312 372 H712 V424 H312 Z" fill="#E1F2EC" />
+        <Circle cx="344" cy="398" r="11" fill="#F0A46E" />
+        <Circle cx="680" cy="398" r="11" fill="#F0A46E" />
+        <Path d="M346 452 H678 V606 Q678 634 650 648 L540 698 Q512 710 484 698 L374 648 Q346 634 346 606 Z" fill="none" stroke="#1E8F74" strokeWidth="11" strokeDasharray="26 18" strokeLinecap="round" />
+        <Path d="M700 214 Q706 244 736 250 Q706 256 700 286 Q694 256 664 250 Q694 244 700 214 Z" fill="#FFFFFF" />
+        <Path d="M318 262 Q321 278 337 281 Q321 284 318 300 Q315 284 299 281 Q315 278 318 262 Z" fill="#FFFFFF" opacity={0.8} />
+      </G>
     </Svg>
   );
 }

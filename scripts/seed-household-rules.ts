@@ -15,12 +15,12 @@ type HouseholdRule = {
 
 /**
  * Insert this household's rent, Veena, and loan rules.
- * Usage: node --env-file=.env --experimental-strip-types scripts/seed-household-rules.ts <family-uuid>
+ * Usage: node --env-file=.env --experimental-strip-types scripts/seed-household-rules.ts <family-uuid or invite code>
  * Reads fixtures/private/household-rules.json (git-ignored).
  */
-const familyId = process.argv[2];
-if (!familyId) {
-  console.error('Usage: scripts/seed-household-rules.ts <family-uuid>');
+const familyArg = process.argv[2];
+if (!familyArg) {
+  console.error('Usage: scripts/seed-household-rules.ts <family-uuid or invite code>');
   process.exit(1);
 }
 
@@ -31,8 +31,13 @@ const pool = createPool();
 const client = await pool.connect();
 try {
   await client.query('set search_path to pocketbook');
-  const family = await client.query('select id::text from families where id = $1', [familyId]);
-  if (!family.rows[0]) throw new Error(`No family ${familyId}`);
+  const isUuid = /^[0-9a-f-]{36}$/i.test(familyArg);
+  const family = await client.query(
+    isUuid ? 'select id::text from families where id = $1' : 'select id::text from families where lower(invite_code) = lower($1)',
+    [familyArg],
+  );
+  if (!family.rows[0]) throw new Error(`No family ${familyArg}`);
+  const familyId = (family.rows[0] as { id: string }).id;
   for (const rule of rules) {
     await client.query(
       `insert into rules (family_id, payee_pattern, category, is_expense, amount_min, amount_max, day_min, day_max)
@@ -56,7 +61,7 @@ try {
       ],
     );
   }
-  console.log(`Seeded ${rules.length} household rules for ${familyId}`);
+  console.log(`Seeded ${rules.length} household rules for ${familyId}. Import each person's export again to apply them to existing rows.`);
 } finally {
   client.release();
   await pool.end();

@@ -20,7 +20,7 @@ const config: ExpoConfig = {
     softwareKeyboardLayoutMode: 'resize',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#1E8F74',
+      backgroundColor: '#23A07F',
     },
     intentFilters: [
       {
