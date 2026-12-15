@@ -18,17 +18,38 @@ export type Regular = {
   since: string;
 };
 
+const MIN_PREFIX = 10;
+
+/** True when the payee is a detected regular, also when one name is a cut-off version of the other. */
+export function isRegularPayee(regulars: Set<string>, payeeNorm: string): boolean {
+  if (regulars.has(payeeNorm)) return true;
+  for (const key of regulars) {
+    if (key.length >= MIN_PREFIX && payeeNorm.startsWith(key)) return true;
+  }
+  return false;
+}
+
 function monthIndex(month: string): number {
   return Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
 }
 
 /** Same payee in 4 or more months, each amount within 10% of the median. */
 export function detectRegulars(rows: RegularRow[]): Regular[] {
+  // Axio cuts long payee names, so "VIVISH TECHNOLOGIES PRIVA" and
+  // "VIVISH TECHNOLOGIES PRIVATE LIMITED" are one payee. Group by the shortest name that starts the others.
+  const keys: string[] = [];
+  const keyOf = new Map<string, string>();
+  for (const norm of [...new Set(rows.map((row) => row.payeeNorm))].sort((a, b) => a.length - b.length)) {
+    const parent = keys.find((key) => key.length >= MIN_PREFIX && norm.startsWith(key));
+    if (parent) keyOf.set(norm, parent);
+    else { keys.push(norm); keyOf.set(norm, norm); }
+  }
   const grouped = new Map<string, RegularRow[]>();
   for (const row of rows) {
-    const list = grouped.get(row.payeeNorm) ?? [];
+    const key = keyOf.get(row.payeeNorm) ?? row.payeeNorm;
+    const list = grouped.get(key) ?? [];
     list.push(row);
-    grouped.set(row.payeeNorm, list);
+    grouped.set(key, list);
   }
   const found: Regular[] = [];
   for (const [payeeNorm, txs] of grouped) {

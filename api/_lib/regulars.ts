@@ -22,11 +22,17 @@ export async function recomputeRegulars(client: PoolClient, familyId: string): P
   }));
   const found = detectRegulars(rows);
   await client.query('delete from regulars where family_id = $1', [familyId]);
-  for (const item of found) {
+  if (found.length) {
     await client.query(
       `insert into regulars (family_id, payee_norm, amount, every_months, category)
-       values ($1, $2, $3, $4, $5)`,
-      [familyId, item.payeeNorm, item.amount, item.everyMonths, item.category],
+       select $1, * from unnest($2::text[], $3::numeric[], $4::int[], $5::text[])`,
+      [
+        familyId,
+        found.map((item) => item.payeeNorm),
+        found.map((item) => item.amount),
+        found.map((item) => item.everyMonths),
+        found.map((item) => item.category),
+      ],
     );
   }
 }

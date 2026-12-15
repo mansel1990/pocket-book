@@ -18,12 +18,17 @@ export function Logo({ size = 64 }: { size?: number }) {
   );
 }
 
-export function Screen({ children, action, onRefresh }: { children: ReactNode; action?: ReactNode; onRefresh?: ReactNode }) {
+export function Screen({ children, action, onRefresh, loading = false }: { children: ReactNode; action?: ReactNode; onRefresh?: ReactNode; loading?: boolean }) {
   const colors = usePalette();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+        {loading ? (
+          <View accessibilityLabel="Loading" style={{ paddingVertical: 48, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color={colors.accent} />
+          </View>
+        ) : null}
         {children}
       </ScrollView>
       {action ? (

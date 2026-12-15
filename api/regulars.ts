@@ -1,3 +1,4 @@
+import { isRegularPayee } from '../shared/regulars.js';
 import { isBigOneOff } from '../shared/categories.js';
 import { formatInr, shortDate } from '../shared/money.js';
 import { regularQuestion } from '../shared/regulars.js';
@@ -67,7 +68,7 @@ export default api(async (req, res) => {
       : { rows: [] };
     const regularPayees = new Set(items.map((item) => item.payeeNorm));
     const big = (bigRows.rows as { payee: string; amount: number; category: string; payee_norm: string; user_id: string; day: string; name: string }[])
-      .filter((row) => isBigOneOff(Number(row.amount), row.category, regularPayees.has(row.payee_norm)))
+      .filter((row) => isBigOneOff(Number(row.amount), row.category, isRegularPayee(regularPayees, row.payee_norm)))
       .map((row) => ({
         payee: row.payee,
         amount: Number(row.amount),

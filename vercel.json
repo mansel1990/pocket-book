@@ -8,5 +8,8 @@
     "api/import.py": {
       "maxDuration": 60
     }
-  }
+  },
+  "regions": [
+    "sin1"
+  ]
 }

@@ -44,8 +44,15 @@ export async function writeCache(db: SQLiteDatabase, key: string, body: unknown)
   );
 }
 
-/** Network first. A failed request keeps the last saved screen. */
-export async function cached<T>(db: SQLiteDatabase, key: string, load: () => Promise<T>): Promise<T> {
+/**
+ * Shows the last saved screen at once (onCached), then fetches fresh data.
+ * A failed request keeps the last saved screen.
+ */
+export async function cached<T>(db: SQLiteDatabase, key: string, load: () => Promise<T>, onCached?: (saved: T) => void): Promise<T> {
+  if (onCached) {
+    const saved = await readCache<T>(db, key).catch(() => null);
+    if (saved) onCached(saved);
+  }
   try {
     const fresh = await load();
     await writeCache(db, key, fresh);

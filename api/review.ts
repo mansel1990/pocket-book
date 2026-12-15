@@ -32,6 +32,8 @@ export default api(async (req, res) => {
        join transactions t on t.id = ri.transaction_id
        join users u on u.id = t.user_id
        where t.family_id = $1 and ri.resolved_at is null
+         -- Small or old uncategorised spends stay in Not sorted without a question.
+         and not (ri.kind = 'uncategorised' and (t.amount < 500 or t.occurred_at < now() - interval '90 days'))
        order by t.occurred_at desc`,
       [ctx.familyId],
     );

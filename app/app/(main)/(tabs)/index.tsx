@@ -20,7 +20,7 @@ export default function Home() {
   const load = useCallback(async () => {
     if (!jwt) return;
     try {
-      const body = await cached(db, `summary:${view}`, () => getSummary(jwt, view));
+      const body = await cached(db, `summary:${view}`, () => getSummary(jwt, view), setSummary);
       setSummary(body);
       setError(null);
     } catch (caught) {
@@ -31,11 +31,11 @@ export default function Home() {
   useEffect(() => { void load(); }, [load]);
 
   const members = me?.members ?? [];
-  const options = [{ id: 'family', label: 'Family' }, ...members.map((member) => ({ id: member.id, label: member.name }))];
+  const options = [{ id: 'family', label: 'Family' }, ...members.map((member) => ({ id: member.id, label: member.name.trim().split(/\s+/)[0] }))];
   const top = summary?.categories[0]?.total ?? 1;
 
   return (
-    <Screen action={<MainButton label="Import from Axio" onPress={() => router.push('/import')} />}>
+    <Screen loading={!summary && !error} action={<MainButton label="Import from Axio" onPress={() => router.push('/import')} />}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Account" onPress={() => router.push('/account')}>
           <Logo size={40} />

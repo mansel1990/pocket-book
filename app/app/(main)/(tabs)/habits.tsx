@@ -15,7 +15,7 @@ export default function HabitsScreen() {
   const load = useCallback(async () => {
     if (!jwt) return;
     try {
-      setHabits(await cached(db, 'habits', () => getHabits(jwt)));
+      setHabits(await cached(db, 'habits', () => getHabits(jwt), setHabits));
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not load Habits');
@@ -27,7 +27,7 @@ export default function HabitsScreen() {
   const topApp = habits?.delivery.apps[0]?.total ?? 1;
 
   return (
-    <Screen>
+    <Screen loading={!habits && !error}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: colors.ink, fontFamily: fonts.heading, fontSize: 28 }}>Habits</Text>
         <Text style={{ color: colors.muted, fontFamily: fonts.label }}>{habits?.label}</Text>
@@ -68,19 +68,28 @@ export default function HabitsScreen() {
       <Card>
         <Muted>Who pays for what</Muted>
         {(habits?.whoPays ?? []).map((row) => (
-          <View key={row.category} style={{ gap: 4 }}>
-            <Text style={{ color: colors.ink, fontFamily: fonts.label, fontSize: 14 }}>{row.category}</Text>
-            <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden' }}>
+          <View key={row.category} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
+            <Text numberOfLines={1} style={{ width: 96, color: colors.ink, fontFamily: fonts.label, fontSize: 13 }}>{row.category}</Text>
+            <View style={{ flex: 1, flexDirection: 'row', gap: 2, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.raised }}>
               {row.split.filter((part) => part.amount > 0).map((part) => (
                 <View key={part.userId} style={{ flex: part.amount, backgroundColor: memberColor(colors, part.colour) }} />
               ))}
             </View>
+            <Text style={{ width: 56, textAlign: 'right', color: colors.ink, fontFamily: fonts.label, fontSize: 13, fontVariant: ['tabular-nums'] }}>{formatInr(row.total)}</Text>
           </View>
         ))}
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {(me?.members ?? []).map((member) => (
-            <Text key={member.id} style={{ color: colors.muted, fontFamily: fonts.label, fontSize: 13 }}>{member.name}</Text>
-          ))}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4 }}>
+          {(me?.members ?? []).map((member) => {
+            const paid = (habits?.whoPays ?? []).reduce((sum, row) => sum + (row.split.find((part) => part.userId === member.id)?.amount ?? 0), 0);
+            return (
+              <View key={member.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: memberColor(colors, member.colour) }} />
+                <Text style={{ color: colors.muted, fontFamily: fonts.label, fontSize: 13 }}>
+                  {member.name.trim().split(/\s+/)[0]} {formatInr(paid)}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       </Card>
     </Screen>

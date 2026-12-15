@@ -72,9 +72,11 @@ export default function ImportScreen() {
   const answer = async (item: ReviewItem, choice: string) => {
     if (!jwt) return;
     try {
-      await answerReview(jwt, item.id, choice, true);
+      // Remove the card at once; the save runs in the background.
       setItems((current) => current.filter((row) => row.id !== item.id));
+      await answerReview(jwt, item.id, choice, true);
     } catch (caught) {
+      setItems((current) => [item, ...current]);
       setError(caught instanceof Error ? caught.message : 'That answer was not saved.');
     }
   };

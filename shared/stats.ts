@@ -1,4 +1,5 @@
 import { CATEGORIES, GROUPS, WEEKEND_CATEGORIES, deliveryApp, isBigOneOff } from './categories.js';
+import { isRegularPayee } from './regulars.js';
 import { formatInr, monthName, rangeLabel, shortDate, shortMonth, spanLabel } from './money.js';
 
 export type Person = {
@@ -270,7 +271,7 @@ export function buildTrends(input: {
 }): Trends {
   const ids = input.viewUserId ? [input.viewUserId] : input.people.map((person) => person.id);
   const rows = input.spends.filter(
-    (row) => ids.includes(row.userId) && !isBigOneOff(row.amount, row.category, input.regularPayees.has(row.payeeNorm)),
+    (row) => ids.includes(row.userId) && !isBigOneOff(row.amount, row.category, isRegularPayee(input.regularPayees, row.payeeNorm)),
   );
   const full = fullMonths(input.people, input.earliest);
   const shown = chartMonths(full);

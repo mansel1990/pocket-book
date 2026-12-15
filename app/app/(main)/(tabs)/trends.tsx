@@ -24,7 +24,7 @@ export default function TrendsScreen() {
   const load = useCallback(async () => {
     if (!jwt) return;
     try {
-      setTrends(await cached(db, `trends:${view}`, () => getTrends(jwt, view)));
+      setTrends(await cached(db, `trends:${view}`, () => getTrends(jwt, view), setTrends));
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not load Trends');
@@ -42,7 +42,7 @@ export default function TrendsScreen() {
     setOpenId(null);
     setAlways(true);
     try {
-      const body = await cached(db, `tx:${category}:${month}:${view}`, () => getTransactions(jwt, category, month, view));
+      const body = await cached(db, `tx:${category}:${month}:${view}`, () => getTransactions(jwt, category, month, view), setSheet);
       setSheet(body);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not load this category');
@@ -66,7 +66,7 @@ export default function TrendsScreen() {
   const who = view === 'family' ? 'Family' : me?.members.find((member) => member.id === view)?.name ?? 'Family';
 
   return (
-    <Screen>
+    <Screen loading={!trends && !error}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text style={{ color: colors.ink, fontFamily: fonts.heading, fontSize: 28 }}>Trends</Text>
         <Text style={{ color: colors.muted, fontFamily: fonts.label }}>{who}</Text>

@@ -18,7 +18,7 @@ export default function RegularsScreen() {
   const load = useCallback(async () => {
     if (!jwt) return;
     try {
-      setData(await cached(db, 'regulars', () => getRegulars(jwt)));
+      setData(await cached(db, 'regulars', () => getRegulars(jwt), setData));
       setError(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not load Regulars');
@@ -41,7 +41,7 @@ export default function RegularsScreen() {
   };
 
   return (
-    <Screen>
+    <Screen loading={!data && !error}>
       <Text style={{ color: colors.ink, fontFamily: fonts.heading, fontSize: 28 }}>Regulars</Text>
       {error ? <Muted>{error}</Muted> : null}
       <Card>
