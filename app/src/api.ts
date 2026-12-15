@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { apiBaseUrl } from './config';
 
 export type Member = {
@@ -114,8 +115,16 @@ export function patchTransaction(jwt: string, id: string, category: string, isEx
 }
 
 export async function importFile(jwt: string, file: { uri: string; name: string; type: string }): Promise<ImportResult> {
+  // Expo's fetch can't send React Native's { uri } file parts ("Unsupported FormDataPart").
+  // It accepts any part with name, type and bytes(), so read the file with expo-file-system.
+  const uri = file.uri.startsWith('/') ? `file://${file.uri}` : file.uri;
+  const source = new File(uri);
   const body = new FormData();
-  body.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  body.append('file', {
+    name: file.name || source.name || 'axio-export',
+    type: file.type || 'application/octet-stream',
+    bytes: () => source.bytes(),
+  } as unknown as Blob);
   return request('/api/import', jwt, { method: 'POST', body }) as Promise<ImportResult>;
 }
 

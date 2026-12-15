@@ -1,6 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
-const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL;
+// Default keeps over-the-air updates pointed at the right API even without a local .env.
+const apiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://pocket-book-six.vercel.app';
 
 if (process.env.EAS_BUILD && !apiBaseUrl) {
   throw new Error('EXPO_PUBLIC_API_BASE_URL is required');
@@ -15,6 +16,10 @@ const config: ExpoConfig = {
   scheme: 'pocketbook',
   userInterfaceStyle: 'light',
   platforms: ['android'],
+  // Over-the-air updates: JS-only changes ship with `eas update`, no new APK.
+  // A change to native code (new native module, icon, permissions) changes the fingerprint and needs a new build.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: { url: 'https://u.expo.dev/64ff263f-d0cd-4145-9e18-64dd6f497d74' },
   android: {
     package: 'com.sanjay.pocketbook',
     softwareKeyboardLayoutMode: 'resize',
